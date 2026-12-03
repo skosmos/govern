@@ -1,6 +1,0 @@
-Review only the highlighted changes in the Excel recommendations workbook. Do not rewrite the entire document.
-1.	Check that agentic AI recommendations appear only where relevant, not in every line item. Suggested placements: Strategy/Governance—AI-specific content in AppSec policies and standards; Design—agents for security architecture reviews; Testing—scanner agents.
-2.	Do not name Aspire Agents in client-facing recommendations. Use generic language such as “agentic AI.” If a relevant AI recommendation already exists, refine it rather than adding a duplicate.
-3.	Check that general language and structural feedback has been applied across all four domains, not just cells with comments. Keep “do now” and “do next” as separate recommendations.
-4.	List any changed passages that need another iteration and mark them blue. Leave acceptable changes red for Krishna’s final review.
-Do not change unhighlighted content or treat this review as final approval.
