@@ -1,0 +1,5 @@
+Update the Current State and Future State operating model diagrams in the UPD deck. Keep the team structure, but list only services each team provides beneath its box—not reporting lines or organizational notes.
+•	Current State: Show only services provided today. Add the Development & Application team with code development and the AppSec testing currently performed. Do not present AppSec metrics or secure configuration management as current services. Verify application vulnerability management before including it.
+•	Future State: Show both existing and new services. Add Digital Services’ planned work, including golden pipeline development and development standards. Make new services visually distinct from existing ones.
+•	Legend: Use a solid blue border for “Existing services” and a dotted blue border for “New services.” The Current State diagram should have no dotted boxes. Replace “Emerging/TBD” with “New services” and remove “TBD.”
+•	Labels: Rename the leadership block “IT/Product Cyber Leadership” and color it red. Label gray blocks “Enterprise Team.” Keep DevOps support separate from the Development & Application team.
