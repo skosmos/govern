@@ -1,0 +1,158 @@
+Absolutely. Here’s a **longer, ready-to-use facilitator script** for the Edward Jones high-level architecture review. It is **proposed wording**, not a transcript of a Deloitte review. I’ve tailored it to the agreed platform scope: the **EJ Cloud implementation**, covering MuleSoft/RTF, AKS, and the API Gateway. The assessment is at the *platform* level; individual APIs and their backend integrations are outside this review. 
+
+## Edward Jones architecture review script
+
+### 1. Open and set expectations
+
+> “Thanks for joining. Today is our high-level architecture walkthrough for the EJ Cloud platform. Our goal is to understand how the environment is designed and operated, where its key security controls sit, and which areas need a deeper working session.
+>
+> “This is a discovery conversation, not a findings readout. We have reviewed the materials available so far, but we do not want to infer a control is absent simply because it is not shown on a diagram or in a document. If something needs configuration evidence, we’ll record it as an open question and validate it with the appropriate owner.
+>
+> “We’ll start with an end-to-end walkthrough, then ask about identity, network boundaries, AKS and Runtime Fabric, gateway controls, secrets and certificates, logging, and deployment. We may not get through every setting today. The outcome we want is a shared understanding of the architecture and a prioritized list of follow-ups.”
+
+**If useful, add:**
+
+> “We understand that screen-share working sessions are the preferred way to inspect settings where direct access or a document export is impractical. We’ll identify those as we go rather than asking you to produce a large export unnecessarily.”
+
+The screen-share approach and potentially unwieldy access exports were discussed in the planning and kickoff meetings. 
+
+### 2. Invite the architecture walkthrough
+
+> “Adam, could you start with the EJ Cloud architecture diagram and walk us through a representative request from its entry point to Runtime Fabric? It would help if you could distinguish internal from external traffic as you go.
+>
+> “At each hop, could you tell us what the component does, who administers it, and where authentication, authorization, encryption, and logging take place? Dave, please jump in where the walkthrough reaches the RTF runtime and its operational model.”
+
+Adam was introduced as the MuleSoft platform architect/engineer and Dave as the RTF team lead; the wording above is an invitation, not an assumption that either owns every component. 
+
+**Prompts while they show the diagram:**
+
+- “What is the first component reached by an internal caller? How does that differ for an external caller?”
+- “Which components are managed by your team, another Edward Jones team, or a vendor?”
+- “Are the internal and external paths isolated by clusters, namespaces, ingress configuration, gateway policy, or a combination?”
+- “What changes between development, UAT, pre-production, and production?”
+- “Which arrows on this diagram represent a trust-boundary crossing?”
+- “Is this diagram the current EJ Cloud implementation, or does any portion describe the retiring brownfield environment?”
+
+That last distinction matters because the planning notes explicitly exclude the brownfield RTF from this assessment. 
+
+### 3. Clarify the control plane and administrative access
+
+> “Let’s separate access to the MuleSoft control plane from access to Azure and AKS. Who can administer each, and how is that access granted, reviewed, and removed?
+>
+> “For Anypoint specifically, could you show or describe the SSO and MFA configuration, the roles available, how privileged access is assigned, and where administrative audit events are recorded?
+>
+> “For Azure and AKS, how are platform administrators authenticated? How are Azure permissions and Kubernetes RBAC divided? Are service identities used for automation, and who can change production configuration?”
+
+**Follow-ups depending on the answer:**
+
+> “If access is group-based, which system is the source of truth for group membership?”  
+> “If an emergency administrator role exists, how is its use approved and logged?”  
+> “If a user has access in more than one layer, is there a review that considers the combined privilege?”  
+> “Could we validate the relevant settings in a focused screen-share rather than relying on an access-list export?”
+
+SSO, MFA, audit logs, AKS RBAC, and IAM configuration were identified as assessment areas or evidence gaps—not as confirmed weaknesses. 
+
+### 4. Trace network entry, routing, and isolation
+
+> “Now I’d like to follow the network path in a little more detail. Where does traffic first enter the EJ Cloud environment, and how is it routed to the gateway, ingress, and RTF workloads?
+>
+> “Which endpoints or routes are externally reachable, which are private, and what prevents traffic intended for one path or environment from reaching another?
+>
+> “Could you show us where the relevant firewall rules, private connectivity, ingress configuration, and allowed outbound destinations are defined? We don’t need to inspect every rule in this session; we want to understand the design and select the evidence for a deeper review.”
+
+**Follow-ups:**
+
+- “Where is TLS terminated, and is it re-established between subsequent components?”
+- “Are there different routes for partner traffic and internal traffic?”
+- “How is outbound traffic controlled, and are exceptions documented?”
+- “How do you detect an unintentionally exposed route or a change in network reachability?”
+- “Which team approves a new route, firewall exception, or external connection?”
+
+Earlier notes describe an Avi load balancer, Zscaler outbound proxy, and distinct internal/external paths, but those details should be **confirmed against the current EJ Cloud diagram**, not treated as settled architecture. Firewall, private-connectivity, and exposed-route evidence was also flagged for review. 
+
+### 5. Move into AKS and MuleSoft Runtime Fabric
+
+> “Dave, could we focus on how RTF is deployed and operated on AKS? What are the cluster and namespace boundaries, and what workloads share them?
+>
+> “How are nodes and workloads configured, patched, and monitored? What prevents a workload or administrator in one area from affecting another? We’re especially interested in the controls that are enforced today, as distinct from controls that are planned.”
+
+**Follow-ups:**
+
+- “What is the process for approving changes to cluster configuration?”
+- “How are container images sourced, scanned, and promoted into the environment?”
+- “What visibility does your team have into cluster findings, and who triages them?”
+- “How are workload identities and permissions assigned?”
+- “What happens if a node, pod, or supporting service fails? Which security controls must remain effective during failover?”
+
+A prior discussion *assumed* RTF ran on AKS and called for platform-team confirmation. The planning notes also mention limited team visibility into cluster monitoring; neither point should be presented as a confirmed finding. 
+
+### 6. Examine the gateway without drifting into an API-by-API review
+
+> “Next, could you explain the API Gateway’s role in the platform? Which controls are applied centrally, and which depend on a team configuring an individual service?
+>
+> “How are gateway policies created, approved, deployed, and monitored? If there are standard policies, how do you identify exceptions or a route that does not inherit the expected policy?”
+
+**Useful probes:**
+
+> “Where are caller authentication and authorization enforced along the path?”  
+> “How are credentials or tokens passed to downstream components?”  
+> “What protections are applied before traffic reaches RTF?”  
+> “What evidence would show that a policy is actually active in production?”
+> “We’re asking about the **platform’s enforcement model**, not testing the security of each individual API. If an answer requires API-specific analysis, we’ll note that boundary and keep this session on the platform.”
+
+That scope boundary was made explicit at kickoff. 
+
+### 7. Cover secrets, certificates, and data handling
+
+> “Could we walk through a credential’s lifecycle—from creation and storage, through delivery to a workload, rotation, and revocation?
+>
+> “Where are secrets stored, and what prevents them from appearing in source code, deployment configuration, or logs? Who can read or change a production secret?
+>
+> “For certificates, who owns issuance and renewal? Where is TLS configured, how are trusted roots managed, and how would you detect an expiring or misconfigured certificate?”
+
+**If they describe a standard design:**
+
+> “That makes sense as the intended design. Could we pick one representative production path in a later session and validate the relevant settings? We can record any exceptions separately.”
+
+Earlier notes describe HashiCorp Vault use and identify TLS, certificate management, and secrets as review topics. Treat the implementation details as points to validate for the assessed environment. 
+
+### 8. Ask how the team detects and responds to problems
+
+> “If someone changed an administrative role, exposed a route, altered a gateway policy, or accessed a secret unexpectedly, which logs or alerts would tell you?
+>
+> “Could you describe the path from an event occurring to somebody investigating it: where the logs go, who can see them, and what the response process looks like?”
+
+**Follow-ups:**
+
+- “Are control-plane, gateway, AKS, and RTF events correlated anywhere?”
+- “How do you know log forwarding has stopped or an expected event source is missing?”
+- “Are sensitive values filtered before logs leave the workload?”
+- “Can we validate one example event and its destination in a later session?”
+
+Dynatrace log forwarding and its authentication were raised for review in an earlier discussion; this script asks the team to demonstrate the current implementation rather than assuming its security posture. 
+
+### 9. Understand deployment and change control
+
+> “Finally, how does a change move from source code or configuration into production? Please include changes to cluster settings and gateway policies, not just application deployments.
+>
+> “What security checks run before promotion, who can approve or override them, and how is a production deployment linked to its approval? If a problematic change is deployed, what is the rollback path?”
+
+**Follow-ups:**
+
+> “Which checks are mandatory gates versus advisory results?”  
+> “Are base images, dependencies, and deployment artifacts checked at more than one stage?”  
+> “How are urgent changes handled differently from normal changes?”
+
+Prior notes describe Jenkins, Artifactory, CloudBees, and a ServiceNow-linked production approval path. Confirm which portions apply to the current EJ Cloud platform and whether gateway and infrastructure changes follow the same path. 
+
+### 10. Close with a precise read-back
+
+> “Let me play back what we understood, and please correct anything we have wrong.
+>
+> “First, the architecture and trust boundaries are **[summarize what they actually showed]**. Second, the controls you described as operating today are **[list only those confirmed]**. Third, we still need to validate **[open settings or evidence]**. Finally, the topics that deserve a separate working session are **[topics and relevant owners]**.
+>
+> “We’ll send back a short question-and-evidence list, grouped by topic. If a requested export is difficult or too broad, we can agree on a representative configuration to inspect together on screen. We’ll keep **confirmed observations**, **items awaiting evidence**, and **potential recommendations** separate.”
+
+**Facilitator note:** Don’t fill in the bracketed close-out language beforehand. Use the participants’ answers, record the owner only when confirmed, and avoid turning a missing document into a finding.
+
+*Coverage: tailored from six Edward Jones planning, preparation, and kickoff notes dated November 13–December 14, 2026. This is a sample script for the upcoming review, not a claim that these questions were already asked or that the controls have been verified.*
