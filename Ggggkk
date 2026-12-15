@@ -1,0 +1,90 @@
+You’re right—I broadened the script too far. **Assuming by “RTM” you mean MuleSoft Runtime Manager**, here is a longer, question-led script focused on how Edward Jones **deploys, administers, and monitors applications through Runtime Manager**. I’d keep the conversation on the **EJ Cloud RTF implementation**, not the retiring brownfield RTF or the security of individual APIs. That matches the scope discussed in planning and kickoff. 
+
+## Runtime Manager review script
+
+> “Could you share your screen and walk us through Runtime Manager for the **EJ Cloud environment**? We’d like to understand the deployment model, who can administer it, the security-relevant settings you enforce, and what evidence is available. We’re not treating a setting we haven’t seen as a gap—we’ll record it for validation.”
+
+### 1. Environment and deployment model
+
+> “Which business groups and environments in Runtime Manager correspond to EJ Cloud? Could you show how you distinguish development, test, and production?”
+>
+> “Where are applications deployed from Runtime Manager? Which RTF targets are available, and how do you prevent a deployment intended for one environment from going to another?”
+>
+> “Who creates or changes deployment targets and environment-level settings? Are those changes reviewed?”
+
+**Ask to see:** the environment and deployment-target view, with one representative application selected. Avoid collecting credentials or sensitive values on screen.
+
+### 2. Access and privileges
+
+> “Who can log in to Runtime Manager, and how is that access tied to Anypoint SSO and MFA?”
+>
+> “Which roles can **view**, **deploy**, **change settings**, **stop or restart**, and **delete** a production application? Could you show us the role assignments for those capabilities?”
+>
+> “Are production permissions granted through groups or directly to individuals? How are temporary access and departures handled?”
+>
+> “Do service accounts or CI/CD identities have Runtime Manager access? What can each one do, and how are their credentials protected and rotated?”
+>
+> “How often are privileged permissions reviewed? What evidence records the review?”
+
+These are validation questions, not assertions about Edward Jones’s configuration. Anypoint IAM, SSO, MFA, security settings, and audit logs were identified as areas for the assessment. 
+
+### 3. Deployment and change control
+
+> “Could you take one recent production deployment and walk us backward: who initiated it, what artifact was deployed, what approved it, and what record connects the approval to the deployed version?”
+>
+> “Can someone deploy or change an application directly in the Runtime Manager UI, outside the normal pipeline? If so, who can do that, and how is it controlled?”
+>
+> “What checks must pass before production deployment? What happens if a check fails or an urgent change needs an exception?”
+>
+> “How do you roll back a deployment? Who can trigger the rollback, and is that action logged?”
+>
+> “Are application settings, scaling settings, and environment properties governed through the same process as code deployments, or can they be changed independently?”
+
+### 4. Application configuration and secrets
+
+> “For a representative application, which settings are managed in Runtime Manager versus elsewhere?”
+>
+> “How are credentials, tokens, certificates, and other secrets supplied to the application? Can a Runtime Manager administrator view their values, or only change references to them?”
+>
+> “How do you prevent secrets from appearing in deployment properties, logs, or troubleshooting output?”
+>
+> “Who can modify production properties, and how would you identify an unauthorized change?”
+>
+> “If a secret is rotated, what needs to be updated or restarted in Runtime Manager?”
+
+### 5. Runtime security and resilience
+
+> “Which runtime versions are currently deployed in EJ Cloud, and how do you track supported versions and security updates?”
+>
+> “Who approves runtime upgrades? How are they tested and rolled out to production?”
+>
+> “What deployment settings affect availability or isolation—for example, replicas, resource limits, or placement? Which are standardized, and which can application teams change?”
+>
+> “What is the process when an application repeatedly fails, restarts, or cannot deploy? Who investigates the platform versus the application?”
+
+### 6. Monitoring, logs, and audit trail
+
+> “What can your team see in Runtime Manager about application health, deployment history, and operational events?”
+>
+> “Which administrative actions appear in Anypoint audit logs—for example, deployment, permission, or configuration changes? Who reviews those logs, and where are they forwarded?”
+>
+> “Could you show us one recent deployment event and one configuration-change event, if available, and trace each to its owner and approval?”
+>
+> “What alerts tell you that an application is unhealthy, logging has stopped, or a production setting changed unexpectedly?”
+>
+> “How long are the relevant logs retained, and who can access them?”
+
+Audit logs were specifically called out for the MuleSoft review; the questions above are intended to establish what is actually captured and monitored. 
+
+### 7. Exceptions and evidence
+
+> “Which Runtime Manager settings are standardized across EJ Cloud, and where are exceptions documented?”
+>
+> “Is there anything in the current implementation that differs from the intended design or is planned for change?”
+>
+> “For the items we could not verify today, what would be the easiest evidence: a configuration document, an audit-log extract, or a focused screen-share with the relevant owner?”
+> “Let me read back what we’ve **seen**, what has been **described but not yet validated**, and what needs a follow-up. Please correct us before we record any potential gap.”
+
+For this assessment, an **over-the-shoulder walkthrough** was agreed as the practical approach rather than provisioning Deloitte direct access, so I would use the screen-share prompts above as the backbone of the session. 
+
+*Coverage: four Edward Jones planning and kickoff notes from November 17–December 14, 2026. This is a proposed question script, not a record of verified Runtime Manager controls.*
