@@ -1,0 +1,28 @@
+“Where are secrets stored, and what prevents them from appearing in source code, deployment configuration, or logs? Who can read or change a production secret?
+“For certificates, who owns issuance and renewal? Where is TLS configured, how are trusted roots managed, and how would you detect an expiring or misconfigured certificate?”
+If they describe a standard design:
+“That makes sense as the intended design. Could we pick one representative production path in a later session and validate the relevant settings? We can record any exceptions separately.”
+Earlier notes describe HashiCorp Vault use and identify TLS, certificate management, and secrets as review topics. Treat the implementation details as points to validate for the assessed environment.
+8. Ask how the team detects and responds to problems
+“If someone changed an administrative role, exposed a route, altered a gateway policy, or accessed a secret unexpectedly, which logs or alerts would tell you?
+“Could you describe the path from an event occurring to somebody investigating it: where the logs go, who can see them, and what the response process looks like?”
+Follow-ups:
+“Are control-plane, gateway, AKS, and RTF events correlated anywhere?”
+“How do you know log forwarding has stopped or an expected event source is missing?”
+“Are sensitive values filtered before logs leave the workload?”
+“Can we validate one example event and its destination in a later session?”
+Dynatrace log forwarding and its authentication were raised for review in an earlier discussion; this script asks the team to demonstrate the current implementation rather than assuming its security posture.
+9. Understand deployment and change control
+“Finally, how does a change move from source code or configuration into production? Please include changes to cluster settings and gateway policies, not just application deployments.
+“What security checks run before promotion, who can approve or override them, and how is a production deployment linked to its approval? If a problematic change is deployed, what is the rollback path?”
+Follow-ups:
+“Which checks are mandatory gates versus advisory results?”
+“Are base images, dependencies, and deployment artifacts checked at more than one stage?”
+“How are urgent changes handled differently from normal changes?”
+Prior notes describe Jenkins, Artifactory, CloudBees, and a ServiceNow-linked production approval path. Confirm which portions apply to the current EJ Cloud platform and whether gateway and infrastructure changes follow the same path.
+10. Close with a precise read-back
+“Let me play back what we understood, and please correct anything we have wrong.
+“First, the architecture and trust boundaries are [summarize what they actually showed]. Second, the controls you described as operating today are [list only those confirmed]. Third, we still need to validate [open settings or evidence]. Finally, the topics that deserve a separate working session are [topics and relevant owners].
+“We’ll send back a short question-and-evidence list, grouped by topic. If a requested export is difficult or too broad, we can agree on a representative configuration to inspect together on screen. We’ll keep confirmed observations, items awaiting evidence, and potential recommendations separate.”
+Facilitator note: Don’t fill in the bracketed close-out language beforehand. Use the participants’ answers, record the owner only when confirmed, and avoid turning a missing document into a finding.
+Coverage: tailored from six Edward Jones planning, preparation, and kickoff notes dated November 13–December 14, 2026. This is a sample script for the upcoming review, not a claim that these questions were already asked or that the controls have been verified.
