@@ -1,0 +1,28 @@
+Absolutely. Here’s a longer, ready-to-use facilitator script for the Edward Jones high-level architecture review. It is proposed wording, not a transcript of a Deloitte review. I’ve tailored it to the agreed platform scope: the EJ Cloud implementation, covering MuleSoft/RTF, AKS, and the API Gateway. The assessment is at the platform level; individual APIs and their backend integrations are outside this review.
+Edward Jones architecture review script
+1. Open and set expectations
+“Thanks for joining. Today is our high-level architecture walkthrough for the EJ Cloud platform. Our goal is to understand how the environment is designed and operated, where its key security controls sit, and which areas need a deeper working session.
+“This is a discovery conversation, not a findings readout. We have reviewed the materials available so far, but we do not want to infer a control is absent simply because it is not shown on a diagram or in a document. If something needs configuration evidence, we’ll record it as an open question and validate it with the appropriate owner.
+“We’ll start with an end-to-end walkthrough, then ask about identity, network boundaries, AKS and Runtime Fabric, gateway controls, secrets and certificates, logging, and deployment. We may not get through every setting today. The outcome we want is a shared understanding of the architecture and a prioritized list of follow-ups.”
+If useful, add:
+“We understand that screen-share working sessions are the preferred way to inspect settings where direct access or a document export is impractical. We’ll identify those as we go rather than asking you to produce a large export unnecessarily.”
+The screen-share approach and potentially unwieldy access exports were discussed in the planning and kickoff meetings.
+2. Invite the architecture walkthrough
+“Adam, could you start with the EJ Cloud architecture diagram and walk us through a representative request from its entry point to Runtime Fabric? It would help if you could distinguish internal from external traffic as you go.
+“At each hop, could you tell us what the component does, who administers it, and where authentication, authorization, encryption, and logging take place? Dave, please jump in where the walkthrough reaches the RTF runtime and its operational model.”
+Adam was introduced as the MuleSoft platform architect/engineer and Dave as the RTF team lead; the wording above is an invitation, not an assumption that either owns every component.
+Prompts while they show the diagram:
+“What is the first component reached by an internal caller? How does that differ for an external caller?”
+“Which components are managed by your team, another Edward Jones team, or a vendor?”
+“Are the internal and external paths isolated by clusters, namespaces, ingress configuration, gateway policy, or a combination?”
+“What changes between development, UAT, pre-production, and production?”
+“Which arrows on this diagram represent a trust-boundary crossing?”
+“Is this diagram the current EJ Cloud implementation, or does any portion describe the retiring brownfield environment?”
+That last distinction matters because the planning notes explicitly exclude the brownfield RTF from this assessment.
+3. Clarify the control plane and administrative access
+“Let’s separate access to the MuleSoft control plane from access to Azure and AKS. Who can administer each, and how is that access granted, reviewed, and removed?
+“For Anypoint specifically, could you show or describe the SSO and MFA configuration, the roles available, how privileged access is assigned, and where administrative audit events are recorded?
+“For Azure and AKS, how are platform administrators authenticated? How are Azure permissions and Kubernetes RBAC divided? Are service identities used for automation, and who can change production configuration?”
+Follow-ups depending on the answer:
+“If access is group-based, which system is the source of truth for group membership?”
+“If an emergency administrator role exists, how is its use approved and logged?”
