@@ -1,0 +1,21 @@
+# Meeting Minutes — EJ Cloud Platform Architecture Walkthrough
+
+**Date:** December 16, 2026  
+
+**Purpose:** Discovery walkthrough of the Edward Jones Cloud Platform architecture and security controls; identify topics for deeper review. The assessment covers **production in the new EJ Cloud (Greenfield) environment**, not non-production or legacy Brownfield. 
+
+## Discussion
+
+- **Environment:** The target Anypoint structure has nine portfolio business groups, each with internal and external variants of four environments. Production is hosted in Azure South Central and North Central in a warm-standby model. 
+- **Traffic boundaries:** A hybrid Azure Application Gateway handles public traffic and trusted vendors over VPN; WAF policies apply to both. A separate private gateway handles Edward Jones internal traffic without a WAF. Public callers reach external Runtime Fabric applications; access to internal services is routed through an external-facing API. 
+- **Deployment and access:** Deployments are internal and use CI/CD connected apps and the Anypoint control plane, rather than the application gateways. Anypoint access uses SAML SSO, ForgeRock MFA, and group claims mapped to teams. Developers have view-only production permissions in the described product-team roles; administrators have elevated production rights. 
+
+## Open items
+
+- Confirm the application gateway’s configured TLS versions and obtain the cloud architecture decision record explaining the gateway design. 
+- Review CI/CD tooling, checks, and deployment paths in more detail with Zach. 
+- Document the evolving AD-group approval process and confirm the access-review policy. Confirm Runtime Fabric log-forwarding details with Zach. 
+
+## Next steps
+
+Adam said he would collect outstanding evidence and share the architecture decision record. The team agreed to arrange a follow-up with Zach for **Tuesday, December 22, 9:30–10:30 a.m. Central**; the transcript does not confirm that an invitation was sent. The assessment team will review the shared documents and send a questionnaire ahead of the January sessions. 
