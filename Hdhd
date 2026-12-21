@@ -1,0 +1,22 @@
+Вот сценарий **на английском**, в той же логике, что и первая архитектурная сессия: обозначить цель как discovery, пройти по схеме, не объявлять находки до проверки и записывать открытые вопросы для нужных владельцев. Именно так начинался walkthrough 16 декабря. 
+
+### Как начать
+
+> “Thanks for joining again. Last time we walked through the EJ Cloud architecture at a high level. Today I’d like to use that diagram as our starting point and go deeper into the production deployment path, CI/CD controls, Runtime Fabric and gateway security.
+>
+> This is still a discovery conversation, not a findings readout. Where a control needs configuration evidence, we’ll capture it as an open question and follow up with the right owner. Could we start with a recent production deployment and trace it from code commit through the pipeline and Anypoint to Runtime Fabric?”
+
+Такой переход учитывает договорённость углубить прошлый walkthrough и пригласить Zach для деталей pipeline и RTF. 
+
+### Вопросы по ходу демонстрации
+
+1. **CI/CD и доступ.** “Who can approve and trigger a production deployment? Which checks are mandatory, which can be bypassed, and how are exceptions recorded? How does the pipeline authenticate to Anypoint through connected apps, and how are its credentials stored and rotated?” Ранее команда описала deployment только через pipeline, а детали tooling и workflow оставила для follow-up. 
+2. **Проверки кода и секретов.** “What do static analysis and hardening checks cover? Are dependencies, container images and secrets scanned? What happens when a check fails? How do you prevent credentials from being committed to GitHub?” Наличие static analysis и linting упоминалось, но покрытие и credential hygiene требуют проверки; отсутствие container scanning пока фигурирует лишь как предположение, не подтверждённый gap. 
+3. **RTF / AKS.** “Can you show the production namespace and deployment configuration for one representative application? What controls separate internal and external workloads, and who can change those controls?” Это продолжение ранее показанной структуры production RTF и namespaces, а не просьба заново пройти всю архитектуру. 
+4. **Gateway и транспорт.** “For that application, can we trace an external and an internal request through the gateways? Where are WAF and mTLS enforced? Can we verify the *active* TLS versions in configuration?” На прошлой встрече WAF для internal gateway не был указан, а фактическую TLS-конфигурацию договорились подтвердить отдельно. 
+5. **Identity и аудит.** “Can you show how SSO group claims become Anypoint roles, how production admin access is approved and reviewed, and what audit trail exists for access and deployments?” SSO, MFA и роли были описаны на верхнем уровне; процесс периодического access review оставался открытым. 
+6. **API security — уточнить границу.** “Which API security controls are enforced by the *platform or gateway*, and which belong to API development teams? Who should join a separate session on API code and testing?” На kickoff тестирование самих API и backend integrations было выведено за рамки **этого platform assessment**; команда отдельно предполагала встречу с API developers. Не превращай этот блок в полноценный API pentest-интервью без согласования scope. 
+
+**Закрытие:** “Let me play back what we confirmed, what still needs configuration evidence, and who owns each follow-up. Do we need a dedicated CI/CD session or an API developer session to close the remaining questions?” Отдельная CI/CD-сессия и встреча с API developers пока обозначены как возможные следующие шаги, не как уже назначенные встречи. 
+
+*Основа: прочитаны 7 встреч по assessment за 18 ноября — 21 декабря, включая начало записи первого архитектурного walkthrough. Это сценарий для подготовки, не подтверждение текущих настроек клиента.*
