@@ -1,0 +1,26 @@
+Here’s the full **substantive output from the client side** of this meeting, organized by topic rather than as a raw transcript. The speaker labels do not reliably identify every person, so I’ve avoided assigning statements where the identity is unclear.
+
+### CI/CD and deployment
+
+- Developers push to GitHub; a webhook triggers an **on-premises Jenkins** build. Jenkins publishes artifacts to Artifactory and starts a **CloudBees CD/RO** pipeline. The team has separate pipelines for managed Mule apps, proxies, specifications, and standalone apps. 
+- The managed-app pipeline validates and lints the API specification against versioned API Office standards. A failed check stops the pipeline unless an approved security variance applies. It then publishes the spec to Exchange, creates the API instance in API Manager, obtains sizing settings, optionally creates a Vault role, and deploys through Runtime Manager. Policies and their order, version, and configuration come from repository configuration. These actions primarily use Anypoint APIs, not direct cluster commands. 
+- An internal sizing calculator supplies memory, replicas, CPU settings, and cluster-mode settings entered ahead of time by product teams. A duplicate Exchange asset-version check can fail the run. A post-deployment health check is intended to wait for a successful response, though the team reported connectivity and latency issues. Product teams can add automated tests and have a rollback option after failed testing. Deployment steps are repeated in a secondary disaster-recovery region. 
+- Product teams **manually create** ServiceNow change requests. Before production proceeds, the pipeline checks that required approvals are complete and the change is within its approved time window. The required approvals vary with the change’s risk and circumstances. 
+
+### Access and network path
+
+- Pipeline calls to Anypoint use a **connected app tied to a service account**, rather than developers logging in to perform deployments. The stated goal is to further restrict users’ direct Runtime Manager write access. Outbound access to Anypoint goes through **Zscaler**. The client had a sequence diagram but not a complete architecture diagram showing Jenkins, CloudBees, and Zscaler together. 
+- For RTF-to-Anypoint connectivity, the client believed the control-plane connection uses the internet, but explicitly left room for correction. Specific permitted hosts, ports, and firewall/Zscaler rules need input from the perimeter security team. 
+
+### AKS and platform security
+
+- The client described an **Azure App Gateway WAF** in front of the cluster, with a firm-standard ruleset managed outside the RTF team. They could not specify the ruleset during the call. Application secrets use HashiCorp Vault; RTF infrastructure secrets use Azure Key Vault and are synced into Kubernetes through a secrets-provider mechanism. Dynatrace monitors infrastructure and pages support for pod or node issues. 
+- The team did **not confirm KubeBench or CIS checks**. They said CloudOps-supplied Terraform modules may apply baseline controls they do not configure directly. They believed TLS 1.2 is enforced, but the discussion did not establish TLS 1.3 support. 
+- The RTF platform team owns infrastructure and RTF security patching; product teams own application patching. AKS updates were described as automatic, with patching roughly once or twice a month. The team reviews RTF release notes and security guidance at least monthly and meets the vendor biweekly; automated RTF upgrade or vulnerability-detection tooling was **not confirmed**. Black Duck image scanning had stopped, and a replacement gate was not yet in place. 
+
+### Logs, APIs, and ownership
+
+- The RTF team said it reviews Anypoint audit logs **reactively**, not proactively, and did not believe those logs were being fed to a monitoring system. A six-year retention period was stated. Other cloud, security, or perimeter teams may monitor additional traffic or logs; their practices were not established in this call. 
+- Exchange holds published API specifications. **Traceable** identifies APIs from live network traffic and publishes its inventory into a separate Exchange business group. The client described one AKS cluster with internal- and external-connectivity namespaces. An RTF backing Postgres database is platform-managed; applications reach it through an API rather than directly. Other application data resources are generally product-team-owned. 
+
+**Items left open:** providing the API Office standards; checking what WAF rules can be shared; confirming RTF patching/scanning tooling; and bringing cloud security and perimeter security into a January discussion. 
